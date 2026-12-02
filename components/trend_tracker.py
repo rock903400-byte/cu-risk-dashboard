@@ -78,8 +78,11 @@ def render_trend_tracker(
             sel_df = filtered_df_all[filtered_df_all["社名"].isin(sel)]
             plot_dfs.append(sel_df)
         if show_avg:
+            # 「無逾期」是 -1 哨兵值，不是 -100%，不列入提撥率平均
+            avg_src = filtered_df_all.copy()
+            avg_src.loc[avg_src["提撥率"] == -1.0, "提撥率"] = None
             avg_df = (
-                filtered_df_all.groupby("年月")[
+                avg_src.groupby("年月")[
                     ["社員數", "貸放比", "儲蓄率", "逾放比", "開支比", "提撥率"]
                 ]
                 .mean()
